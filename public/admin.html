@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Admin - Manage Scores</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      .header {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        padding: 30px;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      h1 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 32px;
+      }
+
+      .subtitle {
+        color: #666;
+        font-size: 14px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        padding: 25px;
+        margin-bottom: 20px;
+      }
+
+      .card h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .token-display {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border-left: 4px solid #f5576c;
+      }
+
+      .token-display strong {
+        font-size: 24px;
+        color: #f5576c;
+        font-family: "Courier New", monospace;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #f5576c;
+      }
+
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-right: 10px;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+      }
+
+      .btn-danger {
+        background: #dc3545;
+        color: white;
+      }
+
+      .btn-success {
+        background: #28a745;
+        color: white;
+      }
+
+      .message {
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        font-size: 14px;
+        display: none;
+      }
+
+      .message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .stat-box {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        border-left: 4px solid #f5576c;
+      }
+
+      .stat-value {
+        font-size: 32px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .stat-label {
+        font-size: 14px;
+        color: #666;
+        margin-top: 5px;
+      }
+
+      .table-container {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+      }
+
+      thead {
+        background: #f8f9fa;
+      }
+
+      th,
+      td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+      }
+
+      th {
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+      }
+
+      td {
+        color: #555;
+        font-size: 14px;
+      }
+
+      tr:hover {
+        background: #f8f9fa;
+      }
+
+      .rank {
+        font-weight: bold;
+        color: #f5576c;
+      }
+
+      .auto-refresh {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+
+      .toggle {
+        position: relative;
+        width: 50px;
+        height: 24px;
+        background: #ccc;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .toggle.active {
+        background: #28a745;
+      }
+
+      .toggle-slider {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        background: white;
+        border-radius: 50%;
+        top: 2px;
+        left: 2px;
+        transition: left 0.3s;
+      }
+
+      .toggle.active .toggle-slider {
+        left: 28px;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+      }
+
+      .empty-state svg {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 20px;
+        opacity: 0.3;
+      }
+
+      @media (max-width: 600px) {
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .btn {
+          width: 100%;
+          margin-bottom: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>👨‍🏫 Game Admin Panel</h1>
+        <p class="subtitle">Manage game tokens and view student scores</p>
+      </div>
+
+      <!-- Token Management -->
+      <div class="card">
+        <h2>🔑 Token Management</h2>
+
+        <div class="token-display">
+          <div style="font-size: 12px; color: #666; margin-bottom: 5px">
+            CURRENT TOKEN
+          </div>
+          <strong id="currentTokenDisplay">Loading...</strong>
+        </div>
+
+        <div id="tokenMessage" class="message"></div>
+
+        <div class="form-group">
+          <label for="newToken">Set New Token</label>
+          <input
+            type="text"
+            id="newToken"
+            placeholder="Enter new token (e.g., MATH2025)"
+            maxlength="20"
+          />
+        </div>
+
+        <button class="btn btn-primary" onclick="setToken()">
+          Update Token
+        </button>
+        <button class="btn btn-secondary" onclick="loadCurrentToken()">
+          Refresh
+        </button>
+      </div>
+
+      <!-- Scores Dashboard -->
+      <div class="card">
+        <h2>📊 Scores Dashboard</h2>
+
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-value" id="totalScores">0</div>
+            <div class="stat-label">Total Submissions</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="highScore">-</div>
+            <div class="stat-label">Highest Score</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="avgScore">-</div>
+            <div class="stat-label">Average Score</div>
+          </div>
+        </div>
+
+        <div class="auto-refresh">
+          <div
+            class="toggle"
+            id="autoRefreshToggle"
+            onclick="toggleAutoRefresh()"
+          >
+            <div class="toggle-slider"></div>
+          </div>
+          <label
+            style="margin: 0; cursor: pointer"
+            onclick="toggleAutoRefresh()"
+          >
+            Auto-refresh (every 2 seconds)
+          </label>
+        </div>
+
+        <div>
+          <button class="btn btn-success" onclick="loadScores()">
+            🔄 Refresh Scores
+          </button>
+          <button class="btn btn-danger" onclick="clearScores()">
+            🗑️ Clear All Scores
+          </button>
+        </div>
+
+        <div id="scoresMessage" class="message"></div>
+
+        <div class="table-container">
+          <table id="scoresTable">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>Score</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="scoresBody">
+              <tr>
+                <td colspan="4" class="empty-state">
+                  <div>
+                    📋 No scores yet. Students will appear here after playing!
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Configuration - UPDATE THIS WITH YOUR NGROK URL!
+      const API_BASE_URL = window.location.origin; // Use same server by default
+      // For ngrok: const API_BASE_URL = 'https://your-ngrok-id.ngrok.io';
+
+      let autoRefreshInterval = null;
+
+      // Show message
+      function showMessage(elementId, text, type = "success") {
+        const msgEl = document.getElementById(elementId);
+        msgEl.textContent = text;
+        msgEl.className = `message ${type}`;
+        msgEl.style.display = "block";
+
+        setTimeout(() => {
+          msgEl.style.display = "none";
+        }, 5000);
+      }
+
+      // Load current token
+      async function loadCurrentToken() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/current_token`);
+          const data = await response.json();
+          document.getElementById("currentTokenDisplay").textContent =
+            data.token;
+        } catch (error) {
+          console.error("Error loading token:", error);
+          document.getElementById("currentTokenDisplay").textContent =
+            "Error loading token";
+        }
+      }
+
+      // Set new token
+      async function setToken() {
+        const newToken = document.getElementById("newToken").value.trim();
+
+        if (!newToken) {
+          showMessage("tokenMessage", "Please enter a token", "error");
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/set_token`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ token: newToken }),
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            showMessage(
+              "tokenMessage",
+              `Token updated to: ${data.token}`,
+              "success"
+            );
+            document.getElementById("newToken").value = "";
+            loadCurrentToken();
+          } else {
+            showMessage("tokenMessage", `Error: ${data.error}`, "error");
+          }
+        } catch (error) {
+          console.error("Error setting token:", error);
+          showMessage(
+            "tokenMessage",
+            "Network error: Could not update token",
+            "error"
+          );
+        }
+      }
+
+      // Load scores
+      async function loadScores() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/scores`);
+          const data = await response.json();
+
+          const tbody = document.getElementById("scoresBody");
+          tbody.innerHTML = "";
+
+          if (data.scores.length === 0) {
+            tbody.innerHTML = `
+            <tr>
+              <td colspan="4" class="empty-state">
+                <div>📋 No scores yet. Students will appear here after playing!</div>
+              </td>
+            </tr>
+          `;
+            document.getElementById("totalScores").textContent = "0";
+            document.getElementById("highScore").textContent = "-";
+            document.getElementById("avgScore").textContent = "-";
+            return;
+          }
+
+          // Update stats
+          document.getElementById("totalScores").textContent =
+            data.scores.length;
+          document.getElementById("highScore").textContent =
+            data.scores[0].score;
+
+          const avgScore = Math.round(
+            data.scores.reduce((sum, s) => sum + s.score, 0) /
+              data.scores.length
+          );
+          document.getElementById("avgScore").textContent = avgScore;
+
+          // Populate table
+          data.scores.forEach((score, index) => {
+            const row = tbody.insertRow();
+
+            const rankCell = row.insertCell(0);
+            rankCell.className = "rank";
+            rankCell.textContent = `#${index + 1}`;
+
+            const playerCell = row.insertCell(1);
+            playerCell.textContent = score.player;
+
+            const scoreCell = row.insertCell(2);
+            scoreCell.textContent = score.score;
+
+            const timeCell = row.insertCell(3);
+            const date = new Date(score.timestamp);
+            timeCell.textContent = date.toLocaleTimeString();
+          });
+        } catch (error) {
+          console.error("Error loading scores:", error);
+          showMessage("scoresMessage", "Error loading scores", "error");
+        }
+      }
+
+      // Clear all scores
+      async function clearScores() {
+        if (
+          !confirm(
+            "Are you sure you want to delete all scores? This cannot be undone!"
+          )
+        ) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/scores`, {
+            method: "DELETE",
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            showMessage(
+              "scoresMessage",
+              `Cleared ${data.deletedCount} scores`,
+              "success"
+            );
+            loadScores();
+          } else {
+            showMessage("scoresMessage", `Error: ${data.error}`, "error");
+          }
+        } catch (error) {
+          console.error("Error clearing scores:", error);
+          showMessage(
+            "scoresMessage",
+            "Network error: Could not clear scores",
+            "error"
+          );
+        }
+      }
+
+      // Toggle auto-refresh
+      function toggleAutoRefresh() {
+        const toggle = document.getElementById("autoRefreshToggle");
+
+        if (autoRefreshInterval) {
+          // Stop auto-refresh
+          clearInterval(autoRefreshInterval);
+          autoRefreshInterval = null;
+          toggle.classList.remove("active");
+        } else {
+          // Start auto-refresh
+          autoRefreshInterval = setInterval(loadScores, 2000);
+          toggle.classList.add("active");
+          loadScores(); // Load immediately
+        }
+      }
+
+      // Initialize on page load
+      document.addEventListener("DOMContentLoaded", () => {
+        loadCurrentToken();
+        loadScores();
+      });
+    </script>
+  </body>
+</html>
